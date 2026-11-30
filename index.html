@@ -113,7 +113,7 @@ h2{font-size:16px;margin:0 0 4px;letter-spacing:-.2px}
 .btn.small{padding:7px 11px;font-size:13px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
 nav .wrap{display:flex}
-nav button{flex:1;border:0;background:transparent;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+nav button{flex:1;min-width:0;border:0;background:transparent;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--accent)}
 .view{display:none;padding-top:6px}
@@ -135,6 +135,37 @@ body.priv .m{filter:blur(7px);user-select:none}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:12px;font-size:13.5px;transition:.25s;z-index:30;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
 .stress{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* movimenti (v2.13.0) */
+nav button{position:relative}
+nav button[data-n]::after{content:attr(data-n);position:absolute;top:4px;left:calc(50% + 5px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;line-height:17px;font-weight:800}
+.mvhead .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.mvhead .big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.mvst{font-size:13.5px;margin-top:12px}
+.mvday{padding:10px 12px 4px}
+.mvdh{display:flex;align-items:center;gap:8px;padding:2px 4px 8px;font-size:13.5px}
+.mvdh b::first-letter{text-transform:uppercase}
+.mvr{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:4px 10px;align-items:center;padding:10px 4px;border-top:1px solid var(--border);cursor:pointer}
+.mvm{min-width:0}
+.mvw{font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvc{font-size:12px;color:var(--text-2);margin-top:3px;line-height:1.5}
+.mvn{color:var(--text-2);margin-top:1px}
+.mva{font-weight:750;white-space:nowrap;text-align:right}
+.mvok{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface);display:grid;place-items:center;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
+.mvok.on{border-color:transparent;background:var(--good-bg);color:var(--good)}
+.mvr.rv .mvw{color:var(--text-2);font-weight:650}
+.mvr.open{background:color-mix(in srgb,var(--accent) 5%,transparent);border-radius:12px}
+.mvt{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:6px;background:var(--surface-2);vertical-align:1px}
+.mvt.ok{background:var(--good-bg);color:var(--good)} .mvt.pr{background:var(--accent-soft);color:var(--accent)} .mvt.nd{background:var(--warn-bg);color:var(--warn)}
+.mved{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding:10px 0 6px;cursor:default}
+.mved select,.mved input,.mvghb input{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:100%}
+.mvmode{display:flex;width:100%}
+.mvmode button{flex:1;padding:8px 4px;font-size:12.5px}
+.mvkw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:13px;color:var(--text-2)}
+.mvkw small{grid-column:2;color:var(--muted);font-size:11.5px}
+.mvchk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text-2)}
+.mvghb{margin-top:12px}
+.mvghb input{margin:10px 0}
 
 /* conti (viewer 2.1) */
 .cobars{display:flex;flex-direction:column;gap:9px;margin-top:10px}
@@ -261,6 +292,7 @@ body.priv .m{filter:blur(7px);user-select:none}
     </div>
     <div class="card"><h2>Ultimi mesi</h2><table id="tbl"></table></div>
   </section>
+  <section class="view" id="v-mv"><div id="mvRoot"></div></section>
   <section class="view" id="v-sc"><div id="scRoot"></div></section>
 </main>
 
@@ -268,6 +300,7 @@ body.priv .m{filter:blur(7px);user-select:none}
   <button data-v="ov" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Panoramica</button>
   <button data-v="st"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>Strumenti</button>
   <button data-v="co"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Conti</button>
+  <button data-v="mv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Movimenti</button>
   <button data-v="sc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></svg>Scuola</button>
   <button data-v="hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg>Storico</button>
 </div></nav>
@@ -330,13 +363,13 @@ async function unlock(pass, keep){
     const {enc,online}=await fetchEnc();
     try{ D=await decrypt(enc,pass); }catch(e){ throw new Error('Password errata'); }
     PASS=pass; if(keep) LS.set('dcae-pw',pass);
-    $('#lock').style.display='none'; render();
+    $('#lock').style.display='none'; render(); mvLoadRemote();
     if(!online) toast('Senza connessione: mostro l\'ultima copia scaricata',3500);
   }catch(e){ $('#lockErr').textContent=e.message; if(e.message==='Password errata') LS.del('dcae-pw'); $('#lock').style.display='grid'; }
   finally{ $('#unlock').disabled=false; $('#unlock').textContent='Sblocca'; }
 }
 async function refresh(){
-  if(!PASS) return; try{ const {enc,online}=await fetchEnc(); D=await decrypt(enc,PASS); render(); toast(online?'Aggiornato':'Offline: dati dell\'ultima copia'); }catch(e){ toast(e.message); }
+  if(!PASS) return; try{ const {enc,online}=await fetchEnc(); D=await decrypt(enc,PASS); render(); mvLoadRemote(); toast(online?'Aggiornato':'Offline: dati dell\'ultima copia'); }catch(e){ toast(e.message); }
 }
 
 /* ================= SCUOLA DI PARTITA DOPPIA (v2.4.0) — stesso codice nell'engine e nell'app del telefono =================
@@ -605,10 +638,200 @@ function scCtxViewer(){ const T=D.totals;
   const cls=D.classes.filter(c=>c.kind==='inv'||c.kind==='liq').map(c=>({id:c.id,label:c.label,v:T.cls[c.id]||0})).filter(x=>x.v>0.5);
   return {eur, eur2:v=>v==null?'—':fE2s.format(v), cls, sum:D.conti||null, journal:D.conti?.journal||null, stip:D.conti?.stip||null, where:'tel'}; }
 
+/* ================= MOVIMENTI (v2.13.0): rivedi i movimenti, l'app impara dall'esercente =================
+   Dati: D.conti.tel dall'engine (mov con categoria, cl = voci, ur = regole tue, ask, rx = regole di base, rev, notes, telT)
+   + movX (movimenti arrivati dalla banca dopo l'ultima apertura dell'engine, aggiunti dallo script delle 22:15).
+   Le scelte vanno in scelte.enc.json nella repo, cifrate con la stessa password: lo script delle 22:15 le passa all'engine. */
+const GH_REPO='DavideC-78/dc-asset-engine', GH_API='https://api.github.com/repos/'+GH_REPO+'/contents/scelte.enc.json', SCH_RAW='https://raw.githubusercontent.com/'+GH_REPO+'/main/scelte.enc.json';
+const MV={mode:'todo', open:null, showInt:false, remote:[], gh:false, busy:false, again:false, t:null, rxT:null, rx:[]};
+const MV_SRC={cc:'Conto', card:'Carta', pp:'PayPal'};
+const MV_TAG={o:['scelta tua','ok'], r:['imparata','ok'], b:['proposta','pr'], i:['proposta','pr'], n:['da decidere','nd'], a:['chiedimi','nd']};
+const MV_GEN=/^(PAGAMENTO|PAGAM|BONIFICO|ADDEBITO|ACCREDITO|CANONE|IMPOSTA|MOVIMENTO|MOVIM|ARROTONDAMENTO|ASSOCIAZIONE|AZIENDA|SOCIETA|STUDIO|CENTRO|GRUPPO|CASA|SUMUP|SUM|LA|IL|LO|LE|DI|DEL|DELLA|BAR|NUOVA|NUOVO|SRL|SPA)$/;
+const mvQ=()=>{ try{ return JSON.parse(LS.get('dcae-tq')||'[]'); }catch(e){ return []; } };
+const mvQset=q=>LS.set('dcae-tq', JSON.stringify(q));
+const mvUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const mvKu=k=>String(k||'').trim().toUpperCase().replace(/\s+/g,' ');
+const mvPad=n=>String(n).padStart(2,'0');
+const mvB64=u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+let MVK=null;   // chiave derivata dalla password una volta sola (PBKDF2 è lento apposta)
+async function mvKeyFor(salt, iter){ if(MVK && MVK.salt===salt && MVK.iter===iter) return MVK.key;
+  const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(PASS), 'PBKDF2', false, ['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(salt),iterations:iter,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['encrypt','decrypt']);
+  MVK={salt, iter, key}; return key; }
+async function mvDec(enc){ const key=await mvKeyFor(enc.salt, enc.iter); const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(enc.iv)}, key, b64d(enc.ct)); return JSON.parse(new TextDecoder().decode(pt)); }
+async function mvEnc(obj){ let salt=MVK&&MVK.salt, iter=MVK&&MVK.iter||600000;
+  if(!salt){ salt=LS.get('dcae-tsalt') || mvB64(crypto.getRandomValues(new Uint8Array(16))); LS.set('dcae-tsalt',salt); iter=600000; }
+  const key=await mvKeyFor(salt, iter), iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, new TextEncoder().encode(JSON.stringify(obj))));
+  return {fmt:'dcae-enc', v:1, kdf:'PBKDF2-SHA256', iter, salt, iv:mvB64(iv), ct:mvB64(ct), at:new Date().toISOString()}; }
+const mvHdr=tok=>({Authorization:'Bearer '+tok, Accept:'application/vnd.github+json'});
+async function mvGhGet(tok){
+  const r=await fetch(GH_API+'?ref=main&t='+Date.now(),{headers:mvHdr(tok), cache:'no-store'});
+  if(r.status===404) return {items:[], sha:null};
+  if(!r.ok) throw new Error(r.status===401?'chiave GitHub non valida o scaduta':'GitHub '+r.status);
+  const j=await r.json(); const S=await mvDec(JSON.parse(atob(String(j.content||'').replace(/\s/g,''))));
+  return {items:Array.isArray(S.items)?S.items:[], sha:j.sha}; }
+async function mvLoadRemote(){ if(!PASS) return; const tok=LS.get('dcae-gh');
+  try{ if(tok){ MV.remote=(await mvGhGet(tok)).items; MV.gh=true; MV.ghErr=null; }
+    else { const r=await fetch(SCH_RAW+'?t='+Date.now(),{cache:'no-store'}); if(r.ok) MV.remote=(await mvDec(await r.json())).items||[]; }
+    LS.set('dcae-tr', JSON.stringify(MV.remote)); }
+  catch(e){ console.warn(e); try{ MV.remote=JSON.parse(LS.get('dcae-tr')||'[]'); }catch(_){} if(tok) MV.ghErr=e.message; }
+  renderMv(); mvPush(); }
+async function mvPush(){ const tok=LS.get('dcae-gh'); if(!mvQ().length || !tok || !PASS){ mvStatus(); return; }
+  if(MV.busy){ MV.again=true; return; } MV.busy=true; mvStatus('Invio a GitHub…');
+  try{ for(let n=0;n<3;n++){ const q=mvQ(); if(!q.length) break;
+      const r=await mvGhGet(tok); const have=new Set(r.items.map(x=>x.u));
+      const items=r.items.concat(q.filter(x=>!have.has(x.u))).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);
+      const enc=await mvEnc({v:1, items});
+      const res=await fetch(GH_API,{method:'PUT', headers:mvHdr(tok), body:JSON.stringify(Object.assign({message:'scelte '+new Date().toISOString().slice(0,16), content:btoa(JSON.stringify(enc)), branch:'main'}, r.sha?{sha:r.sha}:{}))});
+      if(res.ok){ MV.remote=items; MV.gh=true; MV.ghErr=null; LS.set('dcae-tr',JSON.stringify(items)); const sent=new Set(q.map(x=>x.u)); mvQset(mvQ().filter(x=>!sent.has(x.u))); LS.set('dcae-tsent', new Date().toISOString()); break; }
+      if(res.status!==409 && res.status!==422) throw new Error(res.status===401||res.status===403?'chiave GitHub non valida o senza permesso di scrittura':'GitHub '+res.status);
+    } }
+  catch(e){ MV.ghErr=e.message; toast('Scelte salvate sul telefono, invio non riuscito: '+e.message, 4500); }
+  finally{ MV.busy=false; mvStatus(); if(MV.again){ MV.again=false; setTimeout(mvPush, 400); } } }
+function mvStatus(busy){ const el=$('#mvSync'); if(!el) return; const q=mvQ().length, tok=LS.get('dcae-gh'), sent=LS.get('dcae-tsent');
+  if(busy){ el.textContent=busy; return; }
+  if(q) el.textContent=q+(q===1?' scelta':' scelte')+' sul telefono'+(tok?(MV.ghErr?' · invio non riuscito ('+MV.ghErr+')':' · in invio'):' · collega GitHub per mandarle al PC');
+  else if(sent) el.textContent='Scelte inviate a GitHub '+new Date(sent).toLocaleString('it-IT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+' · arrivano sul PC alle 22:15';
+  else el.textContent=tok?'GitHub collegato · nessuna scelta in sospeso':'Le scelte restano sul telefono finché non colleghi GitHub';
+  const b=$('#mvGh'); if(b) b.textContent=tok?'GitHub collegato':'Collega GitHub'; }
+function mvAdd(items){ const q=mvQ(); for(const x of items) q.push(Object.assign({u:mvUid(), t:new Date().toISOString()}, x)); mvQset(q); renderMv(); clearTimeout(MV.t); MV.t=setTimeout(mvPush, 1500); }
+
+/* stato = scelte dell'engine + scelte del telefono più recenti dell'ultima importazione sul PC (telT) */
+function mvItems(){ const all=new Map(); for(const x of MV.remote) all.set(x.u,x); for(const x of mvQ()) all.set(x.u,x); return [...all.values()].sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0); }
+function mvState(T){ const telT=T.telT||'';
+  const S={over:{}, rules:[], ask:new Set((T.ask||[]).map(mvKu)), rev:Object.assign({},T.rev||{}), notes:Object.assign({},T.notes||{}), first:{}, nR:(T.ur||[]).length};
+  for(const x of mvItems()){
+    if(x.id && ['ok','cat','rule','ask'].includes(x.k)){ if(!S.first[x.id]) S.first[x.id]=x; S.rev[x.id]=S.rev[x.id]||x.t.slice(0,10); }
+    if(x.k==='unrev' && x.id){ delete S.rev[x.id]; delete S.first[x.id]; }
+    if(x.t<=telT) continue;   // già dentro l'engine
+    const k=mvKu(x.kw);
+    if(x.k==='cat' && x.id) S.over[x.id]=x.c;
+    else if(x.k==='rule' && k){ S.rules=S.rules.filter(r=>r.kw!==k); S.rules.unshift({kw:k, c:x.c}); S.ask.delete(k); if(x.id) S.over[x.id]=x.c; S.nR++; }
+    else if(x.k==='ask' && k){ S.ask.add(k); S.rules=S.rules.filter(r=>r.kw!==k); if(x.id && x.c) S.over[x.id]=x.c; }
+    else if(x.k==='unask' && k) S.ask.delete(k);
+    else if(x.k==='note' && x.id){ if(x.n) S.notes[x.id]=x.n; else delete S.notes[x.id]; }
+  }
+  return S; }
+function mvRx(T){ if(MV.rxT!==T){ MV.rxT=T; MV.rx=(T.rx||[]).map(([m,c,s,src])=>{ try{ return {rx:new RegExp(m.replace(/(^|[^\\])[.]/g,'$1\\.')), c, s:s||0, src:src||null}; }catch(e){ return null; } }).filter(Boolean); } return MV.rx; }
+function mvPPcov(T,d){ const r=T.pp; if(!r||!r.from||!r.to) return false; const to=new Date(r.to); to.setDate(to.getDate()+4); return d>=r.from && d<=to.toISOString().slice(0,10); }
+function mvMap(T,c){ const M=T.map||{}; let n=0; while(M[c] && n++<10) c=M[c]; return c; }
+// stessa logica di ceAuto nell'engine, per i movimenti che l'engine non ha ancora visto
+function mvAuto(m,T){ const x=m.x||'';
+  for(const r of T.ur||[]) if(r.kw && x.includes(mvKu(r.kw)) && (!r.src||r.src===m.s)) return [r.cat,'r'];
+  for(const r of mvRx(T)){ if(r.s && Math.sign(m.a)!==r.s) continue; if(r.src && r.src!==m.s) continue; if(r.rx.test(x)){
+    if(r.c==='interno' && /ADDEBITO SALDO E\/C CARTA|ADD\. E\/C CARTA/.test(x) && !T.card) return ['carta_nd','b'];
+    if(r.c==='paypal' && m.s!=='pp' && mvPPcov(T,m.d)) return ['interno','b'];
+    return [r.c,'b']; } }
+  return [m.a>0?'altre_e':'nd','n']; }
+function mvCat(m,S,T){ let c,h;
+  if(S.over[m.id]){ c=S.over[m.id]; h='o'; }
+  else if(m.h==='o' && !m.n){ c=m.c; h='o'; }
+  else { const r=S.rules.find(r=>(m.x||'').includes(r.kw));
+    if(r){ c=r.c; h='r'; } else if(m.c!=null && !m.n){ c=m.c; h=m.h||'n'; } else [c,h]=mvAuto(m,T); }
+  if(h!=='o' && [...S.ask].some(k=>k && (m.x||'').includes(k))) h='a';
+  return {c:mvMap(T,c), h}; }
+function mvList(T){ const seen=new Set(), out=[]; for(const m of [...(T.mov||[]), ...(T.movX||[])]){ if(!m||seen.has(m.id)) continue; seen.add(m.id); out.push(m); }
+  return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0); }
+const mvName=m=>String(m.w||'?').replace(/\s*-\s*Dt\.?\s*Acq.*$/i,'').trim()||'?';
+// parola per riconoscere l'esercente: la prima parola vera se è lunga (ESSELUNGA, AMAZON, FASTWEB), altrimenti le prime due (PRIX QUALITY)
+function mvKwOf(m){ const x=m.x||'', w=mvKu(mvName(m).replace(/[*#…]/g,' ')); let ws=w.split(' ').filter(Boolean); const gen=MV_GEN.test(ws[0]||''); while(ws.length>1 && MV_GEN.test(ws[0])) ws=ws.slice(1);
+  const cands=[]; if(!gen && ws[0] && ws[0].length>=5) cands.push(ws[0]); cands.push(ws.slice(0,2).join(' '), ws[0]||'', ...ws.filter(t=>t.length>=4 && !MV_GEN.test(t)).sort((a,b)=>b.length-a.length), w);
+  for(const k of cands) if(k && k.length>=3 && k.length<=30 && x.includes(k)) return k;
+  return (ws.find(t=>t.length>=3)||w).slice(0,30); }
+function mvBadge(n){ const b=document.querySelector('nav button[data-v="mv"]'); if(!b) return; if(n) b.dataset.n=n>99?'99+':n; else delete b.dataset.n; }
+const mvDay=d=>new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+
+function renderMv(){ const root=$('#mvRoot'); if(!root || !D) return; const T=D.conti&&D.conti.tel;
+  if(!T || !((T.mov&&T.mov.length)||(T.movX&&T.movX.length))){ mvBadge(0);
+    root.innerHTML='<div class="card"><h2>Movimenti non ancora pubblicati</h2><div class="sub">Sul PC apri DC_Asset Engine (versione 2.13 o successiva) e la scheda <b>Conti &amp; bilancio</b>: i movimenti arrivano qui alla pubblicazione successiva.</div></div>'; return; }
+  const S=mvState(T), CL=Object.fromEntries((T.cl||[]).map(c=>[c.id,c])), tok=LS.get('dcae-gh');
+  const rows=mvList(T).map(m=>Object.assign({m, rv:!!S.rev[m.id]}, mvCat(m,S,T))).filter(r=>MV.showInt || r.c!=='interno');
+  MV.rows=rows; MV.S=S;
+  const todo=rows.filter(r=>!r.rv); mvBadge(todo.length);
+  const now=new Date(), mk=now.getFullYear()+'-'+mvPad(now.getMonth()+1);
+  let mon=rows.filter(r=>r.m.d.startsWith(mk) && S.first[r.m.id]), mLbl=MESI[now.getMonth()];
+  if(!mon.length && now.getDate()<8){ const p=new Date(now.getFullYear(), now.getMonth()-1, 1), pk=p.getFullYear()+'-'+mvPad(p.getMonth()+1); mon=rows.filter(r=>r.m.d.startsWith(pk) && S.first[r.m.id]); mLbl=MESI[p.getMonth()]; }
+  const good=mon.filter(r=>{ const f=S.first[r.m.id]; return f.k==='ok' || (f.p && f.c===f.p); }).length;
+  const shown=MV.mode==='todo'?todo:rows;
+  const byDay=[]; for(const r of shown){ const g=byDay[byDay.length-1]; if(g && g.d===r.m.d) g.r.push(r); else byDay.push({d:r.m.d, r:[r]}); }
+  const cat=id=>CL[id]||{l:id==='nd'?'Da classificare':id, c:null};
+  const opts=sel=>{ const grp=[['U','Spese'],['E','Entrate'],['P','Spostamenti di soldi (non sono spese)'],['K','Lavori casa']];
+    return '<option value="nd"'+(sel==='nd'?' selected':'')+'>— scegli la voce —</option>'+grp.map(([t,l])=>{ const L=(T.cl||[]).filter(c=>c.t===t); return L.length?'<optgroup label="'+l+'">'+L.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===sel?' selected':'')+'>'+esc(c.l)+'</option>').join('')+'</optgroup>':''; }).join(''); };
+  const ed=r=>{ const m=r.m, kw=mvKwOf(m), ask=r.h==='a', note=S.notes[m.id]||'';
+    return '<div class="mved" data-id="'+esc(m.id)+'">'
+      +(T.cl&&T.cl.length?'<select class="mvsel">'+opts(r.c)+'</select>':'<div class="sub">Voci non ancora arrivate dal PC: apri una volta Conti &amp; bilancio nell\'engine.</div>')
+      +'<div class="seg mvmode"><button data-k="rule"'+(ask?'':' class="on"')+'>Da ora sempre</button><button data-k="cat"'+(ask?' class="on"':'')+'>Solo questa volta</button><button data-k="ask">Chiedimi sempre</button></div>'
+      +'<div class="mvkw"><span>Riconosci da</span><input class="mvkwi" value="'+esc(kw)+'" autocapitalize="characters" spellcheck="false"><small class="mvkwn"></small></div>'
+      +'<div class="sub mvhint"></div>'
+      +'<input class="mvnote" placeholder="Nota (facoltativa, es. Amazon: razzi)" value="'+esc(note)+'" maxlength="200">'
+      +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn small primary mvsave">Salva</button><button class="btn small mvcancel">Annulla</button>'+(r.rv?'<button class="btn small mvunrev">Rimetti da rivedere</button>':'')+'</div></div>'; };
+  const row=r=>{ const m=r.m, c=cat(r.c), tg=MV_TAG[r.h]||MV_TAG.n, note=S.notes[m.id], op=MV.open===m.id;
+    return '<div class="mvr'+(r.rv?' rv':'')+(op?' open':'')+'" data-id="'+esc(m.id)+'">'
+      +'<div class="mvm"><div class="mvw">'+esc(mvName(m))+'</div><div class="mvc"><span class="dot" style="background:var('+(c.c||'--s-out')+')"></span>'+esc(c.l)+'<span class="mvt '+tg[1]+'">'+tg[0]+'</span><span class="mvs"> · '+(MV_SRC[m.s]||m.s)+'</span>'+(note?'<div class="mvn">📝 '+esc(note)+'</div>':'')+'</div></div>'
+      +'<div class="mva num m'+(m.a>0?' pos':'')+'">'+eur2h(m.a)+'</div>'
+      +(r.rv?'<span class="mvok on" title="Rivisto">✓</span>':'<button class="mvok" data-ok="1" aria-label="Confermo">✓</button>')
+      +(op?ed(r):'')+'</div>'; };
+  root.innerHTML='<div class="card mvhead"><div class="row" style="align-items:flex-end"><div><div class="lbl">Da rivedere</div><div class="big num">'+todo.length+'</div></div><span class="spacer"></span>'
+      +'<div class="seg" id="mvSeg"><button data-m="todo"'+(MV.mode==='todo'?' class="on"':'')+'>Da rivedere</button><button data-m="all"'+(MV.mode==='all'?' class="on"':'')+'>Tutti</button></div></div>'
+      +'<div class="mvst">'+(mon.length?'Indovinati al primo colpo a '+mLbl+': <b>'+good+' su '+mon.length+'</b> ('+Math.round(good/mon.length*100)+'%)<div class="hzbar"><span style="width:'+(good/mon.length*100).toFixed(1)+'%;background:var(--good)"></span></div>':'Confermando o correggendo i movimenti l\'app impara: qui vedrai quanti ne indovina da sola.')+'</div>'
+      +'<div class="sub" style="margin-top:8px">Regole imparate: <b>'+S.nR+'</b> · <span id="mvSync"></span></div>'
+      +'<div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn small" id="mvGh">'+(tok?'GitHub collegato':'Collega GitHub')+'</button><label class="mvchk"><input type="checkbox" id="mvInt"'+(MV.showInt?' checked':'')+'> Mostra movimenti interni</label></div>'
+      +'<div id="mvGhBox"'+(MV.ghOpen?'':' style="display:none"')+'><div class="note mvghb"><b>Chiave GitHub</b><div style="margin-top:4px">Serve per mandare al PC le scelte fatte qui. Vale solo per la repo <b>dc-asset-engine</b> e non dà accesso ai conti. Resta solo su questo telefono.</div>'
+      +'<input type="password" id="mvTok" placeholder="'+(tok?'chiave salvata':'github_pat_…')+'" autocomplete="off"><div class="row" style="gap:8px"><button class="btn small primary" id="mvTokSave">Salva e prova</button>'+(tok?'<button class="btn small" id="mvTokDel">Rimuovi</button>':'')+'</div></div></div></div>'
+      +(byDay.length?byDay.map(g=>'<div class="card mvday" data-d="'+g.d+'"><div class="mvdh"><b>'+mvDay(g.d)+'</b><span class="spacer"></span>'+(g.r.some(r=>!r.rv)?'<button class="btn small mvall">✓ tutti</button>':'')+'</div>'+g.r.map(row).join('')+'</div>').join('')
+        :'<div class="card" style="text-align:center"><h2>Tutto rivisto</h2><div class="sub">Nessun movimento da rivedere. I nuovi arrivano ogni mattina dalla banca e sul telefono ogni sera alle 22:15.</div></div>')
+      +'<div class="sub" style="text-align:center;margin:4px 0 16px">Movimenti dal '+(T.from?new Date(T.from+'T12:00:00').toLocaleDateString('it-IT'):'—')+(T.xAt?' · banca letta '+new Date(T.xAt).toLocaleString('it-IT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'')+'</div>';
+  mvStatus(); if(MV.open) mvEdSync(root.querySelector('.mved')); }
+function mvRow(id){ return (MV.rows||[]).find(r=>r.m.id===id); }
+function mvEdSync(box){ if(!box) return; const k=(box.querySelector('.mvmode .on')||{}).dataset?.k||'rule', kw=mvKu(box.querySelector('.mvkwi').value);
+  const sel=box.querySelector('.mvsel'), cl=(D.conti.tel.cl||[]).find(c=>c.id===(sel&&sel.value)), r=mvRow(box.dataset.id);
+  const n=kw.length>=3?(MV.rows||[]).filter(x=>(x.m.x||'').includes(kw)).length:0;
+  box.querySelector('.mvkw').style.display=k==='cat'?'none':'';
+  box.querySelector('.mvkwn').textContent=kw.length<3?'almeno 3 lettere':(r&&!(r.m.x||'').includes(kw)?'non compare in questo movimento':n+(n===1?' movimento':' movimenti')+' negli ultimi due mesi');
+  box.querySelector('.mvhint').textContent= k==='rule' ? 'Da ora «'+kw+'» = '+(cl?cl.l:'…')+', anche per i movimenti passati che lo contengono.'
+    : k==='cat' ? 'Vale solo per questo movimento: la prossima volta l\'app te lo ripropone.'
+    : 'Per «'+kw+'» non creo regole: ogni volta scegli tu (utile per Amazon, dove compri di tutto).'; }
+function mvOk(ids){ const L=ids.map(mvRow).filter(Boolean); const need=L.filter(r=>r.c==='nd');
+  if(need.length && L.length===1){ MV.open=L[0].m.id; renderMv(); toast('Prima scegli la voce'); return; }
+  const ok=L.filter(r=>r.c!=='nd'); if(!ok.length){ toast('Scegli prima la voce dei movimenti da classificare'); return; }
+  mvAdd(ok.map(r=>({k:'ok', id:r.m.id, p:r.c})));
+  if(ok.length===1) toast('✓ '+mvName(ok[0].m)); else toast('✓ '+ok.length+' movimenti'+(need.length?' · '+need.length+' da classificare a mano':'')); }
+function mvSave(box){ const r=mvRow(box.dataset.id); if(!r) return; const m=r.m;
+  const k=(box.querySelector('.mvmode .on')||{}).dataset?.k||'rule', sel=box.querySelector('.mvsel'), c=sel?sel.value:r.c, kw=mvKu(box.querySelector('.mvkwi').value), note=box.querySelector('.mvnote').value.trim();
+  if(!c || c==='nd'){ toast('Scegli la voce'); return; }
+  if(k!=='cat' && kw.length<3){ toast('Scrivi almeno 3 lettere per riconoscere l\'esercente'); return; }
+  if(k==='rule' && !(m.x||'').includes(kw)){ toast('«'+kw+'» non compare in questo movimento'); return; }
+  const it=[k==='cat'?{k:'cat', id:m.id, c, p:r.c}:{k, id:m.id, c, kw, p:r.c}];
+  if(note!==(MV.S.notes[m.id]||'')) it.push({k:'note', id:m.id, n:note});
+  MV.open=null; mvAdd(it);
+  toast(k==='rule'?'Imparato: '+kw+' → '+((D.conti.tel.cl||[]).find(x=>x.id===c)||{l:c}).l:k==='ask'?'Per '+kw+' te lo chiederò sempre':'Salvato'); }
+(function wireMv(){ const root=$('#mvRoot'); if(!root) return;
+  root.addEventListener('click', e=>{ const t=e.target;
+    if(t.closest('#mvSeg button')){ MV.mode=t.closest('button').dataset.m; renderMv(); return; }
+    if(t.closest('#mvGh')){ MV.ghOpen=!MV.ghOpen; $('#mvGhBox').style.display=MV.ghOpen?'':'none'; return; }
+    if(t.closest('#mvTokSave')){ const v=$('#mvTok').value.trim(); if(!v){ toast('Incolla la chiave'); return; } LS.set('dcae-gh', v);
+      mvGhGet(v).then(r=>{ MV.remote=r.items; MV.gh=true; MV.ghErr=null; MV.ghOpen=false; toast('GitHub collegato'); renderMv(); mvPush(); }).catch(err=>{ LS.del('dcae-gh'); toast('Chiave non accettata: '+err.message, 4500); }); return; }
+    if(t.closest('#mvTokDel')){ LS.del('dcae-gh'); MV.ghOpen=false; toast('Chiave rimossa da questo telefono'); renderMv(); return; }
+    if(t.closest('.mvall')){ const d=t.closest('.mvday').dataset.d; mvOk((MV.rows||[]).filter(r=>r.m.d===d && !r.rv).map(r=>r.m.id)); return; }
+    const box=t.closest('.mved');
+    if(box){ if(t.closest('.mvmode button')){ box.querySelectorAll('.mvmode button').forEach(b=>b.classList.toggle('on', b===t.closest('button'))); mvEdSync(box); }
+      else if(t.closest('.mvsave')) mvSave(box);
+      else if(t.closest('.mvcancel')){ MV.open=null; renderMv(); }
+      else if(t.closest('.mvunrev')){ MV.open=null; mvAdd([{k:'unrev', id:box.dataset.id}]); }
+      return; }
+    const okb=t.closest('[data-ok]'); if(okb){ mvOk([okb.closest('.mvr').dataset.id]); return; }
+    const rw=t.closest('.mvr'); if(rw){ MV.open = MV.open===rw.dataset.id ? null : rw.dataset.id; renderMv(); }
+  });
+  root.addEventListener('input', e=>{ const box=e.target.closest('.mved'); if(box && e.target.classList.contains('mvkwi')) mvEdSync(box); });
+  root.addEventListener('change', e=>{ if(e.target.id==='mvInt'){ MV.showInt=e.target.checked; renderMv(); return; } const box=e.target.closest('.mved'); if(box) mvEdSync(box); });
+})();
+
 function render(){
   const at=new Date(D.at), pa=D.pricesAt?new Date(D.pricesAt):at;
   $('#stamp').textContent='dati del '+at.toLocaleDateString('it-IT',{day:'2-digit',month:'short'})+' '+at.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · v'+D.app;
   renderOv(); renderFresh(); renderPlats(); renderList(); renderHist(); renderCo();
+  try{ renderMv(); }catch(e){ console.warn(e); }
   try{ scuolaRender($('#scRoot'), scCtxViewer()); }catch(e){ console.warn(e); }
 }
 function renderCo(){
