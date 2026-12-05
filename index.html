@@ -96,6 +96,32 @@ h2{font-size:16px;margin:0 0 4px;letter-spacing:-.2px}
 .hzbar{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin-top:6px}
 .hzbar span{display:block;height:100%;border-radius:3px}
 .hzl{font-size:12.5px;color:var(--text-2);margin-top:10px}
+.tgbox{margin:12px 0 2px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--muted)}
+.tgbox.ok{border-left-color:var(--good)} .tgbox.ko{border-left-color:var(--bad)}
+.tgbox .tgr{display:flex;justify-content:space-between;gap:10px}
+.tgbox .tgl{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tgbox .tgv{font-size:15px;font-weight:700;color:var(--text-2);line-height:1.25}
+.tgbox .tgsub{font-size:12px;font-weight:650;color:var(--text-2)}
+.tgbox .tgb{display:grid;grid-template-columns:48px 1fr 38px;gap:8px;align-items:center;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--text-2)}
+.tgbox .tgb .bar{height:7px;border-radius:4px;background:var(--surface);overflow:hidden}
+.tgbox .tgb .bar i{display:block;height:100%;border-radius:4px}
+.tgbox .tgb b{text-align:right;color:var(--text)}
+.tgbox .tgs{margin-top:7px;font-size:12px;font-weight:750} .tgbox .tgs span{font-weight:600;color:var(--text-2)}
+.icv{display:flex;justify-content:flex-end;margin:12px 0 4px}
+.icv .seg2{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px}
+.icv button{border:0;background:none;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--text-2);border-radius:999px}
+.icv button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.icbox{position:relative;height:190px}
+#ictip{position:fixed;z-index:60;pointer-events:none;display:none;min-width:180px;max-width:270px;padding:8px 10px;border-radius:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.2);font-size:12.5px}
+#ictip .tt{font-weight:800;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+#ictip .tn{display:flex;align-items:center;gap:6px;color:var(--text-2);font-weight:600;margin-top:3px}
+#ictip .tn i{width:9px;height:9px;border-radius:50%;flex:none}
+#ictip .tv{font-size:16px;font-weight:800;margin:1px 0 3px}
+#ictip .tr{display:grid;grid-template-columns:50px auto auto;gap:8px;align-items:baseline;margin-top:2px}
+#ictip .tr span{color:var(--muted);font-weight:700;font-size:11px} #ictip .tr b{font-weight:800;text-align:right}
+#ictip .tx{color:var(--muted);font-size:10.5px;margin:0 0 2px 58px}
+#leg [data-cls]{cursor:pointer}
+.inst.flash{box-shadow:0 0 0 3px var(--accent)}
 .more{display:none;margin-top:12px;border-top:1px dashed var(--border);padding-top:12px;font-size:13.5px;color:var(--text-2)}
 .inst.open .more{display:block}
 .inst.open .tap{display:none}
@@ -907,7 +933,7 @@ function renderOv(){
   $('#kInvP').textContent=pct(T.inv/T.total).replace('+','')+' del totale'; $('#kLiqP').textContent=pct(T.liq/T.total).replace('+','')+' del totale';
   const cl=D.classes.filter(c=>c.kind!=='out' && (T.cls[c.id]||0)>0).sort((a,b)=>T.cls[b.id]-T.cls[a.id]);
   $('#stack').innerHTML=cl.map(c=>`<span style="width:${(T.cls[c.id]/T.total*100).toFixed(2)}%;background:var(--s-${c.id})"></span>`).join('');
-  $('#leg').innerHTML=cl.map(c=>`<div><i class="dot" style="background:var(--s-${c.id})"></i>${esc(c.label)}</div><div class="num m">${eur(T.cls[c.id])}</div><div class="num sub" style="text-align:right;min-width:48px">${(T.cls[c.id]/T.total*100).toLocaleString('it-IT',{maximumFractionDigits:1})}%</div>`).join('')
+  $('#leg').innerHTML=cl.map(c=>`<div data-cls="${c.id}"><i class="dot" style="background:var(--s-${c.id})"></i>${esc(c.label)} <span class="sub">›</span></div><div class="num m" data-cls="${c.id}">${eur(T.cls[c.id])}</div><div data-cls="${c.id}" class="num sub" style="text-align:right;min-width:48px">${(T.cls[c.id]/T.total*100).toLocaleString('it-IT',{maximumFractionDigits:1})}%</div>`).join('')
     +(T.fuori>0?`<div class="sub">Fuori perimetro (non nel totale)</div><div class="num m sub">${eur(T.fuori)}</div><div></div>`:'');
   // anni
   const years={}; for(const x of h){ years[x.m.slice(0,4)]=x; } const Y=Object.keys(years).sort();
@@ -989,22 +1015,91 @@ function renderList(){
       hz=`<div class="hzl">Orizzonte <b>${mkLbl(h.start)} → ${mkLbl(h.end)}</b> · ${left>0?'mancano <b>'+left.toLocaleString('it-IT',{maximumFractionDigits:1})+' anni</b>':'<b>raggiunto: rivedi</b>'}</div><div class="hzbar"><span style="width:${(pr*100).toFixed(1)}%;background:var(--s-${p.classId})"></span></div>`; }
     const alloc=p.alloc?Object.entries(p.alloc).filter(([,v])=>v>0).map(([k,v])=>`<span class="chip">${esc(k)} ${v}%</span>`).join(''):'';
     const det=p.qty!=null?`${p.qty.toLocaleString('it-IT',{maximumFractionDigits:6})} ${esc(p.unit||'')} × ${p.unitType==='PCT'?p.price.toLocaleString('it-IT')+'%':eur(p.price)}`:'';
-    return `<div class="card inst" data-id="${esc(p.id)}">
+    return `<div class="card inst${OPENI.has(p.id)?' open':''}" data-id="${esc(p.id)}" data-cls="${esc(p.classId)}">
       <div class="h"><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)}</div>${I?`<div class="tg">${esc(I.tag)}</div>`:''}
         <span class="chip"><i class="dot" style="background:var(--s-${p.classId});margin-right:0"></i>${esc(C[p.classId]?.label||p.classId)}</span></div>
         <div class="v"><b class="num m">${eur(p.value)}</b><div class="sub num">${(p.value/tot*100).toLocaleString('it-IT',{maximumFractionDigits:1})}% del totale</div>${p.tax>0.5?`<div class="sub num" style="font-size:11px">netto <span class="m">${eur(p.value-p.tax)}</span></div>`:''}</div></div>
-      ${perfs(p)}${hz}
+      ${tgBox(p)||hz}${perfs(p)}
       <div class="more">
         ${det?`<div class="num m">${det}</div>`:''}${p.pac?`<div>PAC <b class="m">${eur(p.pac)}</b>/mese</div>`:''}
         ${h.goal?`<div><b>Obiettivo:</b> ${esc(h.goal)}</div>`:''}${h.thesis?`<div><b>Tesi:</b> ${esc(h.thesis)}</div>`:''}${h.exit?`<div><b>Uscita:</b> ${esc(h.exit)}</div>`:''}
-        ${h.target?`<div>Obiettivo di valore <b class="m">${eur(h.target)}</b> · al ${Math.round(p.value/h.target*100)}%</div>`:''}
+        ${(h.target||h.end)?`<div class="icv"><div class="seg2"><button data-icv="${esc(p.id)}" data-m="0" class="${ICV.has(p.id)?'':'on'}">Andamento</button><button data-icv="${esc(p.id)}" data-m="1" class="${ICV.has(p.id)?'on':''}">Vs obiettivo</button></div></div>`:'<div style="height:10px"></div>'}
+        <div class="icbox"><canvas id="ic-${esc(p.id)}"></canvas></div>
         ${alloc?`<div>${alloc}</div>`:''}
         ${compHTML(p.comp,'var(--s-'+p.classId+')')}
         ${I?`<h4>Cos'è</h4><p>${esc(I.cosa)}</p><h4>Rischio</h4><p>${esc(I.rischio)}</p><h4>Rendimenti</h4><p>${esc(I.rend)}</p><h4>Adatto a</h4><p>${esc(I.adatto)}</p><h4>Contesto</h4><p>${esc(I.macro)}</p>${I.nota?`<div class="note"><b>Da ricordare:</b> ${esc(I.nota)}</div>`:''}<div class="sub" style="margin-top:8px">Ricerca del ${esc(D.infoDate)}</div>`:''}
       </div>
-      <div class="sub tap" style="text-align:center;margin-top:10px">tocca per i dettagli</div>
+      <div class="sub tap" style="text-align:center;margin-top:10px">tocca per dettagli e grafico</div>
     </div>`; }).join('');
+  for(const id of OPENI) icChart(id);
 }
+/* ===== 5/12/2026: obiettivo in evidenza, grafico per strumento (Andamento / Vs obiettivo), fumetto vs PMC e vs massimo ===== */
+const OPENI=new Set();
+const ICV=new Set((()=>{ try{ return JSON.parse(localStorage.getItem('tel-icv')||'[]'); }catch(e){ return []; } })());
+function projOf(p){ const h=p.horizon||{}; if(!h.end) return null; const pac=p.pac||0, rate=h.rate||0; if(!pac&&!rate) return null;
+  const now=new Date(), end=mkTs(h.end), r=Math.pow(1+rate/100,1/12)-1; let v=p.value, put=v; const pts=[{x:now.getTime(),y:v}];
+  for(let i=1;;i++){ const d=new Date(now.getFullYear(),now.getMonth()+i,2).getTime(); if(d>end) break; v=v*(1+r)+pac; put+=pac; pts.push({x:d,y:v}); }
+  return {pts, final:v}; }
+function tgBox(p){
+  const h=p.horizon||{}; if(!h.target && !h.end) return '';
+  const now=Date.now(); let tm=null, left=null;
+  if(h.end){ const e=mkTs(h.end), s0=h.start?mkTs(h.start):null; left=(e-now)/(365.25*864e5); if(s0) tm=Math.max(0,Math.min(1,(now-s0)/(e-s0))); }
+  const vr=h.target?p.value/h.target:null, pj=projOf(p);
+  const ok = h.target&&pj ? pj.final>=h.target : (h.target&&vr>=1?true:null);
+  const lt = left==null?'':left<=0?'<span class="neg">scaduto: rivedi</span>':left<1?`tra ${Math.max(1,Math.round(left*12))} mesi`:`tra ${left.toLocaleString('it-IT',{maximumFractionDigits:1})} anni`;
+  return `<div class="tgbox ${ok===true?'ok':ok===false?'ko':''}"><div class="tgr">${h.target?`<div><div class="tgl">Obiettivo</div><div class="tgv num m">${eur(h.target)}</div><div class="tgsub">raggiunto <b>${Math.round(vr*100)}%</b></div></div>`:'<div></div>'}
+    ${h.end?`<div style="text-align:right"><div class="tgl">Scadenza</div><div class="tgv">${mkLbl(h.end)}</div><div class="tgsub">${lt}</div></div>`:''}</div>
+    ${h.target?`<div class="tgb"><span>Valore</span><div class="bar"><i style="width:${Math.min(100,vr*100).toFixed(1)}%;background:var(--s-${p.classId})"></i></div><b>${Math.round(vr*100)}%</b></div>`:''}
+    ${tm!=null?`<div class="tgb"><span>Tempo</span><div class="bar"><i style="width:${(tm*100).toFixed(1)}%;background:var(--muted)"></i></div><b>${Math.round(tm*100)}%</b></div>`:''}
+    ${h.target&&pj?`<div class="tgs ${ok?'pos':'neg'}">${ok?'✓ In linea':'✗ Sotto obiettivo'} <span>· proiezione <b class="m">${eur(pj.final)}</b>${ok?'':` · mancano <b class="neg m">${eur(h.target-pj.final)}</b>`}</span></div>`:''}</div>`; }
+function icTip(ctx, rowsFn){
+  let el=document.getElementById('ictip'); if(!el){ el=document.createElement('div'); el.id='ictip'; document.body.appendChild(el); }
+  const t=ctx.tooltip; if(!t || t.opacity===0 || !t.dataPoints?.length){ el.style.display='none'; return; }
+  const d0=t.dataPoints[0], dl=x=>{ const d=new Date(x); return MESI[d.getMonth()]+' '+String(d.getFullYear()).slice(2); };
+  el.innerHTML=`<div class="tt">${d0.raw?.live?'Oggi':dl(d0.parsed.x)}</div>`+t.dataPoints.map(dp=>`<div class="tn"><i style="background:${dp.dataset.borderColor}"></i>${esc(dp.dataset.label)}</div><div class="tv num m">${eur(dp.parsed.y)}</div>${rowsFn(dp,dl)}`).join('');
+  el.style.display='block'; const r=ctx.chart.canvas.getBoundingClientRect(), w=el.offsetWidth, hh=el.offsetHeight;
+  let x=r.left+t.caretX+12; if(x+w>innerWidth-6) x=r.left+t.caretX-w-12; let y=r.top+t.caretY-hh-14; if(y<6) y=r.top+t.caretY+14;
+  el.style.left=Math.max(6,x)+'px'; el.style.top=Math.min(innerHeight-hh-6,y)+'px'; }
+addEventListener('scroll',()=>{ const el=document.getElementById('ictip'); if(el) el.style.display='none'; },{passive:true});
+document.addEventListener('touchstart',e=>{ if(e.target.closest&&e.target.closest('.icbox')) return; const el=document.getElementById('ictip'); if(el) el.style.display='none'; },{passive:true});
+function icChart(id){
+  { const t=document.getElementById('ictip'); if(t) t.style.display='none'; }
+  const p=D.positions.find(x=>x.id===id); if(!p || !document.getElementById('ic-'+id)) return;
+  const h=p.horizon||{}, now=Date.now(), cur=new Date().toISOString().slice(0,7), C=CL();
+  const col=css('--s-'+p.classId);
+  const withLive=(pts,v)=>{ const a=pts.filter(q=>q.x<mkTs(cur)); return [...a,{x:Math.max(now,a.length?a[a.length-1].x+864e5:now),y:v,live:true}]; };
+  const clsLive=D.totals.cls?.[p.classId]||0, sole=p.classId==='out'||clsLive<=0||p.value/clsLive>=0.95;
+  const start=h.start?mkTs(h.start):null, end=h.end?mkTs(h.end):null;
+  const xmin=Math.min(start??now-5*365*864e5, now-2*365*864e5);
+  const clsData=D.hist.map(x=>({x:mkTs(x.m),y:x.v?.[p.classId]||0})).filter(q=>q.x>=xmin);
+  const own=(D.snaps||[]).filter(s=>s.pos&&s.pos[id]!=null).map(s=>({x:mkTs(s.m),y:s.pos[id]}));
+  const ds=[]; let ownDs;
+  if(sole && p.classId!=='out'){ ownDs={label:p.name,data:withLive(clsData,p.value),borderColor:col,backgroundColor:col+'22',fill:'origin',borderWidth:2,pointRadius:0}; ds.push(ownDs); }
+  else { if(p.classId!=='out') ds.push({label:'Classe '+(C[p.classId]?.label||p.classId),data:withLive(clsData,clsLive),borderColor:css('--muted'),borderDash:[4,3],borderWidth:1.5,pointRadius:0});
+    ownDs={label:p.name,data:withLive(own,p.value),borderColor:col,backgroundColor:col,borderWidth:2,pointRadius:own.length<2?4:0}; ds.push(ownDs); }
+  { let mx=-Infinity,mxX=null; for(const q of ownDs.data.slice().sort((a,b)=>a.x-b.x)){ if(q.y>mx){mx=q.y;mxX=q.x;} q.mx=mx; q.mxX=mxX; } }
+  const goalV=ICV.has(id)&&!!(h.target||h.end), pj=projOf(p);
+  if(pj&&goalV) ds.push({label:'Proiezione',data:pj.pts,borderColor:col,borderDash:[3,4],borderWidth:1.5,pointRadius:0,fill:false});
+  if(goalV&&h.target) ds.push({label:'Obiettivo',data:[{x:xmin,y:h.target},{x:Math.max(now,end??0)+30*864e5,y:h.target}],borderColor:css('--text-2'),borderDash:[6,4],borderWidth:1.2,pointRadius:0,fill:false});
+  let xa=xmin, xb=Math.max(now,end??0)+30*864e5, ymax;
+  if(goalV) ymax=Math.max(h.target||0,pj?pj.final:0)*1.05||undefined;
+  else { const pts=ds.flatMap(d=>d.data).filter(q=>q.x>=xmin); const nz=pts.filter(q=>q.y>0).map(q=>q.x); const x0=nz.length?Math.min(...nz):xmin;
+    const span=Math.max(now-x0,90*864e5); xa=Math.max(xmin,now-span); xb=now+Math.min(span*0.02,12*864e5);
+    const top=Math.max(0,...pts.filter(q=>q.x>=xa).map(q=>q.y)); ymax=top>0?top*1.3:undefined; if(ymax){ const m=10**Math.floor(Math.log10(ymax))/5; ymax=Math.ceil(ymax/m)*m; } }
+  const costNow=p.qty&&p.pmc?p.qty*p.pmc/(p.unitType==='PCT'?100:1):null;
+  const costSnap={}; for(const s of (D.snaps||[])) if(s.cost&&s.cost[id]) costSnap[mkTs(s.m)]=s.cost[id];
+  const rows=(dp,dl)=>{ if(dp.dataset!==ownDs) return ''; const q=dp.raw||{}; let o=''; const c=x=>x>=0?'pos':'neg';
+    const cost=q.live?costNow:(costSnap[q.x]??costNow);
+    if(cost){ const d=q.y-cost; o+=`<div class="tr"><span>vs PMC</span><b class="${c(d)} m">${sgn(d)}</b><b class="${c(d)}">${pct(q.y/cost-1)}</b></div>`+(!q.live&&costSnap[q.x]==null?'<div class="tx">carico di oggi</div>':''); }
+    else if(p.qty!=null) o+='<div class="tr"><span>vs PMC</span><b style="color:var(--muted)">n.d.</b></div>';
+    if(q.mx!=null&&isFinite(q.mx)){ if(q.y>=q.mx-0.5) o+='<div class="tr"><span>vs max</span><b class="pos">massimo</b><b></b></div>';
+      else { const d=q.y-q.mx; o+=`<div class="tr"><span>vs max</span><b class="neg m">${sgn(d)}</b><b class="neg">${pct(q.y/q.mx-1)}</b></div><div class="tx">massimo ${dl(q.mxX)}: <span class="m">${eur(q.mx)}</span></div>`; } }
+    return o; };
+  const tl=v=>{ const d=new Date(v); return MESI[d.getMonth()]+' '+String(d.getFullYear()).slice(2); };
+  mk('ic-'+id,{type:'line',data:{datasets:ds},options:{interaction:{mode:'nearest',axis:'x',intersect:false},
+    scales:{x:{type:'linear',min:xa,max:xb,grid:{display:false},ticks:{callback:tl,maxTicksLimit:4,maxRotation:0}},
+      y:{beginAtZero:true,...(goalV?{suggestedMax:ymax}:{max:ymax}),ticks:{callback:v=>kf(v),maxTicksLimit:4},grid:{color:css('--grid')}}},
+    plugins:{legend:{display:false},tooltip:{enabled:false,external:c=>icTip(c,rows)}}}}); }
 function renderHist(){
   const h=D.hist.slice(-RANGE); const cur=new Date().toISOString().slice(0,7);
   const pts=h.filter(x=>x.m<cur).map(x=>({x:mkTs(x.m),y:x.total})); pts.push({x:Date.now(),y:D.totals.total});
@@ -1026,7 +1121,14 @@ $$('nav button').forEach(b=>b.onclick=()=>{ $$('nav button').forEach(x=>x.classL
 $('#segSort').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; SORT=b.dataset.o; $$('#segSort button').forEach(x=>x.classList.toggle('on',x===b)); renderList(); };
 $('#segScale').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; SCALE=b.dataset.s; $$('#segScale button').forEach(x=>x.classList.toggle('on',x===b)); renderOv(); };
 $('#segRange').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; RANGE=+b.dataset.r; $$('#segRange button').forEach(x=>x.classList.toggle('on',x===b)); renderHist(); };
-$('#list').onclick=e=>{ const c=e.target.closest('.inst'); if(c) c.classList.toggle('open'); };
+$('#list').onclick=e=>{ const b=e.target.closest('[data-icv]'); if(b){ const id=b.dataset.icv; b.dataset.m==='1'?ICV.add(id):ICV.delete(id); try{ localStorage.setItem('tel-icv',JSON.stringify([...ICV])); }catch(_){}
+    b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); icChart(id); return; }
+  if(e.target.closest('.icbox,.icv')) return;
+  const c=e.target.closest('.inst'); if(!c) return; const on=c.classList.toggle('open'); const id=c.dataset.id;
+  if(on){ OPENI.add(id); icChart(id); } else { OPENI.delete(id); const el=document.getElementById('ictip'); if(el) el.style.display='none'; } };
+$('#leg').onclick=e=>{ const r=e.target.closest('[data-cls]'); if(!r) return; const k=r.dataset.cls;
+  document.querySelector('nav button[data-v="st"]').click();
+  setTimeout(()=>{ const el=document.querySelector(`#list .inst[data-cls="${k}"]`); if(!el) return; el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1600); },80); };
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && PASS && Date.now()-(refresh.last||0)>10*60e3){ refresh.last=Date.now(); refresh(); } });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&render());
 (async()=>{ const k=LS.get('dcae-pw'); if(k){ $('#pwKeep').checked=true; await unlock(k,true); refresh.last=Date.now(); } else $('#pw').focus(); })();
