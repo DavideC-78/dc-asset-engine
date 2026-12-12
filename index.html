@@ -67,6 +67,7 @@ h2{font-size:16px;margin:0 0 4px;letter-spacing:-.2px}
 .inst{padding:14px 16px}
 .inst .h{display:flex;gap:10px;align-items:flex-start}
 .inst .nm{font-weight:750;line-height:1.25}
+.pacb{display:inline-block;margin-left:6px;vertical-align:1px;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--text);border:1px solid var(--accent);white-space:nowrap}
 .inst .tg{font-size:12.5px;color:var(--text-2);margin-top:2px}
 .inst .v{text-align:right;white-space:nowrap}
 .inst .v b{font-size:16px}
@@ -1016,7 +1017,7 @@ function renderList(){
     const alloc=p.alloc?Object.entries(p.alloc).filter(([,v])=>v>0).map(([k,v])=>`<span class="chip">${esc(k)} ${v}%</span>`).join(''):'';
     const det=p.qty!=null?`${p.qty.toLocaleString('it-IT',{maximumFractionDigits:6})} ${esc(p.unit||'')} × ${p.unitType==='PCT'?p.price.toLocaleString('it-IT')+'%':eur(p.price)}`:'';
     return `<div class="card inst${OPENI.has(p.id)?' open':''}" data-id="${esc(p.id)}" data-cls="${esc(p.classId)}">
-      <div class="h"><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)}</div>${I?`<div class="tg">${esc(I.tag)}</div>`:''}
+      <div class="h"><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)}${p.pac>0?`<span class="pacb">↻ PAC <span class="m">${eur(p.pac)}</span>/mese${p.pacDay?` · giorno ${p.pacDay}`:''}</span>`:''}</div>${I?`<div class="tg">${esc(I.tag)}</div>`:''}
         <span class="chip"><i class="dot" style="background:var(--s-${p.classId});margin-right:0"></i>${esc(C[p.classId]?.label||p.classId)}</span></div>
         <div class="v"><b class="num m">${eur(p.value)}</b><div class="sub num">${(p.value/tot*100).toLocaleString('it-IT',{maximumFractionDigits:1})}% del totale</div>${p.tax>0.5?`<div class="sub num" style="font-size:11px">netto <span class="m">${eur(p.value-p.tax)}</span></div>`:''}</div></div>
       ${tgBox(p)||hz}${perfs(p)}
