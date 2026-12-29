@@ -194,6 +194,18 @@ nav button[data-n]::after{content:attr(data-n);position:absolute;top:4px;left:ca
 .mvghb{margin-top:12px}
 .mvghb input{margin:10px 0}
 
+/* v2.27.0: entrate al mese da qui in avanti, valore di oggi e capitale investito */
+#kEnt.tap{cursor:pointer;-webkit-tap-highlight-color:transparent} #kEnt.on{box-shadow:inset 0 0 0 2px var(--accent)}
+#kEnt .sub,.sub.inv{font-size:11.5px;line-height:1.35}
+.ent2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px 26px;margin-top:12px}
+.ent2 h3{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:14.5px;color:var(--accent)}
+.eb{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-top:1.5px solid var(--border);margin-top:8px;padding-top:9px}
+.er{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:5px 0;font-size:13.5px;color:var(--text-2)}
+.eb small,.er small{display:block;font-size:11.5px;line-height:1.35;color:var(--muted);font-weight:500}
+.eb b,.er b,.ent2 h3 b{white-space:nowrap} .er b{color:var(--text)}
+.inst .nm{overflow-wrap:anywhere}
+.capl{margin:4px 0 8px;font-size:13px} .capl b{color:var(--text)}
+
 /* conti (viewer 2.1) */
 .cobars{display:flex;flex-direction:column;gap:9px;margin-top:10px}
 .cob{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
@@ -286,10 +298,11 @@ nav button[data-n]::after{content:attr(data-n);position:absolute;top:4px;left:ca
         <div class="big num m" id="coTot"></div>
         <div class="row" style="flex-wrap:wrap;gap:8px" id="coPill"></div>
         <div class="kpis">
-          <div class="kpi"><small>Entrate al mese</small><b class="num m" id="coE"></b></div>
+          <div class="kpi" id="kEnt"><small id="coEl">Entrate al mese</small><b class="num m" id="coE"></b><div class="sub" id="coEs"></div></div>
           <div class="kpi"><small>Spese correnti al mese</small><b class="num m" id="coU"></b></div>
         </div>
       </div>
+      <div class="card" id="coEnt" style="display:none"></div>
       <div class="card">
         <h2>Mese per mese</h2>
         <div class="sub">Barre: entrate e spese correnti. Linea: risparmio (entrate − spese). Investimenti e rimborsi dei debiti non sono spese: spostano soldi, non li consumano.</div>
@@ -869,7 +882,7 @@ function renderCo(){
   $('#coTot').textContent=eur(C.avgR);
   const rate=C.avgE>0?C.avgR/C.avgE:0;
   $('#coPill').innerHTML=`<span class="pill ${cls(C.avgR)}">${Math.round(rate*100)}% delle entrate</span>`+(C.resid>0?`<span class="pill"><span class="m">${eur(C.resid)}</span> di debiti residui</span>`:'')+(C.nd?`<span class="pill">${C.nd} movimenti da classificare</span>`:'');
-  $('#coE').textContent=eur(C.avgE); $('#coU').textContent=eur(C.avgU);
+  renderEnt(C); $('#coU').textContent=eur(C.avgU);
   const lab=C.months.map(m=>{const [y,mo]=m.split('-'); return MESI[+mo-1]+' '+y.slice(2);});
   const pv=v=>document.body.classList.contains('priv')?'•••':eur(v);
   mk('chCo',{type:'bar',data:{labels:lab,datasets:[
@@ -889,6 +902,20 @@ function renderCo(){
       <div class="hzbar lo"><span style="width:${(pr*100).toFixed(1)}%"></span></div>
       ${!L.done&&L.resid!=null?`<div class="sub" style="margin-top:4px">Debito residuo <b class="m">${eur(L.resid)}</b></div>`:''}</div>`; }).join('')||'<div class="sub">Nessun finanziamento.</div>';
   $('#coFoot').textContent='Estratti conto letti il '+new Date(C.at).toLocaleDateString('it-IT')+(C.last?' · ultimo movimento '+new Date(C.last).toLocaleDateString('it-IT'):'');
+}
+/* v2.27.0: entrate al mese da qui in avanti, voci e testi calcolati dall'engine (DB.acct.sum.ent). Senza quei dati resta la media del periodo */
+let ENTO=false;
+function renderEnt(C){
+  const N=C.ent, k=$('#kEnt'), box=$('#coEnt'); $('#coE').textContent=eur(N?N.tot:C.avgE); k.classList.toggle('tap',!!N);
+  $('#coEl').textContent=N?'Entrate al mese, da qui in avanti':'Entrate al mese';
+  $('#coEs').innerHTML=N?`stima · media vera <span class="m">${eur(C.avgE)}</span><br><b style="color:var(--accent)">${ENTO?'chiudi le voci':'vedi le voci ›'}</b>`:'';
+  k.classList.toggle('on',!!N&&ENTO); box.style.display=N&&ENTO?'':'none'; k.onclick=N?()=>{ ENTO=!ENTO; renderEnt(C); }:null; if(!N) return;
+  const nt=s=>s?`<small>${esc(s).replace(/−?\d[\d.,]*\s?€/g,'<span class="m">$&</span>')}</small>`:'';
+  const row=(c,l,v,s)=>`<div class="${c}"><span>${c==='eb'?`<b>${esc(l)}</b>`:esc(l)}${nt(s)}</span><b class="num m">${eur(v)}</b></div>`;
+  const col=(X,z)=>`<div><h3><span>${esc(X.t)}</span><b class="num m">${eur(X.v)}</b></h3>${X.b.map(b=>(b.t?row('eb',b.t,b.v,b.s):'')+b.r.map(x=>row('er',x.l,x.v,x.s)).join('')).join('')}${z||''}</div>`;
+  box.innerHTML=`<h2>Entrate al mese, da qui in avanti</h2><div class="sub">Stima, importi annui divisi per 12</div><div class="ent2">${col(N.lav)}${col(N.res,
+    `<div class="eb"><span><b>Entrate al mese sul conto</b><small>${N.come.map(x=>esc(x.l)+' <span class="m">'+eur(x.v)+'</span>').join(' + ')}</small></span><b class="num m">${eur(N.tot)}</b></div>`
+    +row('er','Ticket, buoni e pensione',N.fuori,'in più, ma non passano dal conto')+row('er','Media vera del passato',N.media,N.per))}</div>`;
 }
 /* andamento di una voce: barre per mese, media tratteggiata, tendenza (minimi quadrati) */
 function coTrend(x,months){
@@ -1008,6 +1035,8 @@ function compHTML(D2,col){ if(!D2) return '';
   const oth=k=>/^(altri|non noto)/i.test(k);
   const rows=(o,c,max)=>Object.entries(o).sort((a,b)=>(oth(a[0])-oth(b[0]))||b[1]-a[1]).map(([k,v])=>`<div class="cr"><div>${esc(k)}</div><div class="r num">${v.toLocaleString('it-IT',{maximumFractionDigits:2})}%</div><div class="bar"><span style="width:${Math.min(100,v/(max||Math.max(...Object.values(o)))*100).toFixed(1)}%;background:${c}"></span></div></div>`).join('');
   return (D2.h?`<h4>${esc(D2.hl||'Primi titoli')}</h4>${rows(D2.h,col)}`:'')+(D2.c?`<h4>Paesi</h4>${rows(D2.c,'var(--s-bond)',100)}`:'')+(D2.s?`<h4>Settori</h4>${rows(D2.s,'var(--s-jest)',100)}`:''); }
+/* v2.27.0: capitale investito = quote × PMC. Senza PMC non lo invento */
+const costOf=p=>p.qty!=null&&p.pmc>0?p.qty*p.pmc/(p.unitType==='PCT'?100:1):null;
 function renderList(){
   const C=CL(); const tot=D.totals.total; let ps=D.positions.slice();
   if(SORT==='name') ps.sort((a,b)=>a.name.localeCompare(b.name,'it')); else if(SORT==='class') ps.sort((a,b)=>a.classId.localeCompare(b.classId)||b.value-a.value); else ps.sort((a,b)=>b.value-a.value);
@@ -1019,12 +1048,13 @@ function renderList(){
     return `<div class="card inst${OPENI.has(p.id)?' open':''}" data-id="${esc(p.id)}" data-cls="${esc(p.classId)}">
       <div class="h"><div style="flex:1;min-width:0"><div class="nm">${esc(p.name)}${p.pac>0?`<span class="pacb">↻ PAC <span class="m">${eur(p.pac)}</span>/mese${p.pacDay?` · giorno ${p.pacDay}`:''}</span>`:''}</div>${I?`<div class="tg">${esc(I.tag)}</div>`:''}
         <span class="chip"><i class="dot" style="background:var(--s-${p.classId});margin-right:0"></i>${esc(C[p.classId]?.label||p.classId)}</span></div>
-        <div class="v"><b class="num m">${eur(p.value)}</b><div class="sub num">${(p.value/tot*100).toLocaleString('it-IT',{maximumFractionDigits:1})}% del totale</div>${p.tax>0.5?`<div class="sub num" style="font-size:11px">netto <span class="m">${eur(p.value-p.tax)}</span></div>`:''}</div></div>
+        <div class="v"><b class="num m">${eur(p.value)}</b><div class="sub num">${(p.value/tot*100).toLocaleString('it-IT',{maximumFractionDigits:1})}% del totale</div>${costOf(p)!=null?`<div class="sub num inv">investiti <span class="m">${eur(costOf(p))}</span></div>`:''}${p.tax>0.5?`<div class="sub num" style="font-size:11px">netto <span class="m">${eur(p.value-p.tax)}</span></div>`:''}</div></div>
       ${tgBox(p)||hz}${perfs(p)}
       <div class="more">
         ${det?`<div class="num m">${det}</div>`:''}${p.pac?`<div>PAC <b class="m">${eur(p.pac)}</b>/mese</div>`:''}
         ${h.goal?`<div><b>Obiettivo:</b> ${esc(h.goal)}</div>`:''}${h.thesis?`<div><b>Tesi:</b> ${esc(h.thesis)}</div>`:''}${h.exit?`<div><b>Uscita:</b> ${esc(h.exit)}</div>`:''}
         ${(h.target||h.end)?`<div class="icv"><div class="seg2"><button data-icv="${esc(p.id)}" data-m="0" class="${ICV.has(p.id)?'':'on'}">Andamento</button><button data-icv="${esc(p.id)}" data-m="1" class="${ICV.has(p.id)?'on':''}">Vs obiettivo</button></div></div>`:'<div style="height:10px"></div>'}
+        ${p.qty!=null?`<div class="capl num">Oggi vale <b class="m">${eur(p.value)}</b> · ${costOf(p)!=null?`investiti <span class="m">${eur(costOf(p))}</span>`:'investiti: manca il PMC'}</div>`:''}
         <div class="icbox"><canvas id="ic-${esc(p.id)}"></canvas></div>
         ${alloc?`<div>${alloc}</div>`:''}
         ${compHTML(p.comp,'var(--s-'+p.classId+')')}
@@ -1087,7 +1117,7 @@ function icChart(id){
   else { const pts=ds.flatMap(d=>d.data).filter(q=>q.x>=xmin); const nz=pts.filter(q=>q.y>0).map(q=>q.x); const x0=nz.length?Math.min(...nz):xmin;
     const span=Math.max(now-x0,90*864e5); xa=Math.max(xmin,now-span); xb=now+Math.min(span*0.02,12*864e5);
     const top=Math.max(0,...pts.filter(q=>q.x>=xa).map(q=>q.y)); ymax=top>0?top*1.3:undefined; if(ymax){ const m=10**Math.floor(Math.log10(ymax))/5; ymax=Math.ceil(ymax/m)*m; } }
-  const costNow=p.qty&&p.pmc?p.qty*p.pmc/(p.unitType==='PCT'?100:1):null;
+  const costNow=costOf(p)||null;
   const costSnap={}; for(const s of (D.snaps||[])) if(s.cost&&s.cost[id]) costSnap[mkTs(s.m)]=s.cost[id];
   const rows=(dp,dl)=>{ if(dp.dataset!==ownDs) return ''; const q=dp.raw||{}; let o=''; const c=x=>x>=0?'pos':'neg';
     const cost=q.live?costNow:(costSnap[q.x]??costNow);
